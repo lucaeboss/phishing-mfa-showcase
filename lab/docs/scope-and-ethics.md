@@ -1,7 +1,8 @@
 # Scope & Rules of Engagement
 
-Put a version of this page at the front of your report. A clearly-documented scope is
-treated as a strength on an academic ethics review, not a limitation.
+This page sets out the scope and rules of engagement for my project, and a version of it
+opens my written report. I designed the project around a clearly-documented scope
+because I treat that as a strength of the work, not a limitation.
 
 ## Authorization
 - All testing is performed against systems and accounts **I own or am explicitly

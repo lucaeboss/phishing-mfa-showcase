@@ -5,8 +5,8 @@ This is the conceptual backbone of the project. The lab makes each stage concret
 ## Stage 1 — Credential capture
 
 The attacker presents a login page that looks like the target's. The victim types a
-username and password, which the attacker records. On your T-Embed this was a rogue
-access point + captive portal; in email-based phishing it is a lookalike link. The
+username and password, which the attacker records. On my T-Embed, this was a rogue
+access point and captive portal; in email-based phishing it is a lookalike link. The
 mechanism is identical: **the human trusts the page, not the origin.**
 
 - **What it reveals:** users authenticate to *what looks right*, not to a verified
@@ -71,7 +71,7 @@ Consequences for each earlier stage:
 > bind authentication to the real origin, which is the one thing a phishing page can
 > never fake.
 
-## Further reading (for your bibliography)
+## References
 
 - W3C **Web Authentication (WebAuthn)** specification
 - FIDO Alliance material on FIDO2 / passkeys and phishing resistance

@@ -1,7 +1,7 @@
 # MFA Methods vs. the Phishing Chain
 
-A good closing slide. The columns are the attack stages from
-[`attack-chain.md`](attack-chain.md); the rows are authentication methods.
+This table is where I bring the project together. The columns are the attack stages from
+[`attack-chain.md`](attack-chain.md); the rows are the authentication methods I compared.
 
 | Method | Stops password-only phishing (Stage 1–2) | Stops real-time AiTM / session theft (Stage 3) | Shared secret on server? | Notes |
 |---|:--:|:--:|:--:|---|
@@ -36,7 +36,7 @@ unless you also harden it. Defense-in-depth for the session:
 - **Conditional access / anomaly detection** — device posture, impossible-travel,
   new-device checks.
 
-## The recommendation to end on
+## The recommendation
 
 > Deploy **phishing-resistant MFA (FIDO2/passkeys)** for the authentication step, and
 > **bind and time-limit sessions** for the step after it. Together they close both the
