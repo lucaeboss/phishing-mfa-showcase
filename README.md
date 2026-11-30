@@ -1,6 +1,7 @@
 # Phishing & MFA — Senior Project
 
 **Live showcase:** https://lucaeboss.github.io/phishing-mfa-showcase/
+**Try the lab in your browser:** https://lucaeboss.github.io/phishing-mfa-showcase/try/
 
 A study of the modern credential-phishing chain — from rogue access points to
 real-time adversary-in-the-middle session theft — and the phishing-resistant
@@ -10,16 +11,40 @@ authentication (FIDO2 / passkeys) that defeats it.
 
 - **`/` (root)** — the public **showcase site** (`index.html`), deployed with
   GitHub Pages. This is the presentation-facing part of the project.
-- **`/lab`** — the interactive **training lab** (Python / Flask). It reproduces the
-  full attack-and-defense chain against a *fictional* service on an isolated host.
+- **`/try`** — a **browser-only edition of the lab**. Every stage runs entirely
+  client-side, so anyone can work through the whole attack-and-defense chain at
+  the live URL above with no install. Nothing typed is transmitted; the
+  "attacker" is a simulation in your own browser — except the passkey stage,
+  which calls your device's real WebAuthn hardware.
+- **`/lab`** — the full **training lab** (Python / Flask), with a real backend,
+  session store, TOTP, server-verified WebAuthn, and a capture log. Run it
+  locally, or open it in GitHub Codespaces (below).
 
-## Why the lab is not deployed
+## Three ways to run it
 
-The lab runs **locally only**. It is deliberately not hosted on the public site
-for two reasons: GitHub Pages is static and cannot run the Flask backend the lab
-needs, and the lab contains a credential-capture page that must never sit on a
-public URL. The showcase presents the lab visually; the lab itself is driven live
-during the demonstration. See [`lab/README.md`](lab/README.md) and
+1. **Browser-only** — open [`/try`](https://lucaeboss.github.io/phishing-mfa-showcase/try/). No install, nothing to set up.
+2. **Codespaces** — [open the full Python lab in a cloud workspace](https://codespaces.new/lucaeboss/phishing-mfa-showcase?quickstart=1).
+   When the container is ready, in the terminal run `cd lab && python app.py`,
+   then open the forwarded port **5000**. Seeded login:
+   `victim@examplecorp.test` / `Password123!`.
+3. **Locally** — `cd lab && pip install -r requirements.txt && python app.py`,
+   then browse to `http://localhost:5000`.
+
+> **Passkey-stage note.** The Python lab pins its WebAuthn origin to
+> `http://localhost:5000` by default, so the passkey stage (04) is reliable when
+> run **locally**. In Codespaces the forwarded origin differs, so use the
+> **browser-only** `/try` edition for the passkey demo there — it binds to the
+> live `github.io` origin and works out of the box. (The Python lab can be
+> pointed at another origin with the `LAB_RP_ID` / `LAB_ORIGIN` env vars.)
+
+## Why the full backend isn't on the public site
+
+GitHub Pages is static and cannot run the Flask backend. Just as importantly,
+the lab's credential-capture page must never sit live on the public internet.
+So the **browser-only** edition is what's published — it keeps every input
+inside the visitor's own browser and sends nothing anywhere — while the
+**backend** version runs only on an isolated local or container host.
+See [`lab/README.md`](lab/README.md) and
 [`lab/docs/scope-and-ethics.md`](lab/docs/scope-and-ethics.md).
 
 ## Scope & ethics

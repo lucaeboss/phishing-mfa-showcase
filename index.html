@@ -144,6 +144,15 @@
   .qrbox svg{border-radius:4px}
   footer{padding:46px 0 72px}
   footer p{font-family:var(--mono);font-size:12.5px;color:var(--faint);letter-spacing:.03em;margin:0 0 6px}
+
+  /* call-to-action buttons */
+  .ctarow{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 6px}
+  .cta{display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+    font-size:15px;font-weight:600;padding:12px 20px;border-radius:7px;
+    background:var(--accent);color:var(--paper);border:1px solid var(--accent)}
+  .cta.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+  .cta:hover{opacity:.93}
+  .cta .ar{font-weight:400}
 </style>
 </head>
 <body>
@@ -157,6 +166,7 @@
     <a href="#table">Comparison</a>
     <a href="#demo">Demonstration</a>
     <a href="#scope">Scope</a>
+    <a href="try/">Try&nbsp;it&nbsp;→</a>
   </nav>
 </div></header>
 
@@ -384,7 +394,12 @@ The second factor was never re-checked.</div>
   </div>
 
   <div class="body-col">
-    <p style="margin-top:26px;color:var(--ink-soft);font-size:16px">The interactive lab is intentionally <strong>not</strong> deployed to the public internet — it needs a backend and includes a credential-capture page. It runs on an isolated local host and is driven live during the presentation; the screens above show each stage.</p>
+    <p style="margin-top:26px;color:var(--ink-soft);font-size:16px">You can run the lab yourself, two ways. A <strong>browser-only edition</strong> reproduces every stage above entirely client-side — nothing you type is transmitted, and the passkey stage uses your device&rsquo;s real hardware. For the full Python version with a real backend and capture log, launch a one-click cloud workspace or clone and run it locally.</p>
+    <div class="ctarow">
+      <a class="cta" href="try/">Try the lab in your browser <span class="ar">→</span></a>
+      <a class="cta ghost" href="https://codespaces.new/lucaeboss/phishing-mfa-showcase?quickstart=1">Open the full lab in Codespaces <span class="ar">↗</span></a>
+    </div>
+    <p class="small" style="color:var(--faint);font-size:13.5px;margin-top:14px">The credential-capture <em>backend</em> is deliberately never hosted on the public internet — the browser-only edition keeps every input inside your own browser, and the Python version runs on an isolated local or container host.</p>
   </div>
 </div></section>
 

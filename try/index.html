@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ExampleCorp Training Lab — browser edition</title>
+<meta name="description" content="A browser-only walkthrough of the credential-phishing chain and the passkey defense that breaks it. Everything runs in your browser; nothing you type is sent anywhere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,560;0,9..144,650;1,9..144,440&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<div class="trainbar" id="trainbar">SECURITY-AWARENESS TRAINING LAB · &ldquo;ExampleCorp&rdquo; is a fictional service · everything runs in your browser — nothing you type is sent anywhere</div>
+
+<header class="masthead"><div class="shell">
+  <div class="logo">Example<span>Corp</span> <span class="small muted">security lab</span></div>
+  <div class="small"><a href="../">← project showcase</a></div>
+</div></header>
+
+<nav class="stagenav"><div class="shell" id="stagenav">
+  <a href="#hub" data-v="hub">Overview</a>
+  <a href="#portal" data-v="portal">01 · Capture</a>
+  <a href="#totp" data-v="totp">02 · 2FA wall</a>
+  <a href="#session" data-v="session">03 · Session theft</a>
+  <a href="#passkey" data-v="passkey">04 · Passkey</a>
+  <a href="#qr" data-v="qr">05 · QR delivery</a>
+</div></nav>
+
+<main><div class="shell">
+
+  <!-- ============ HUB ============ -->
+  <section class="view" id="view-hub">
+    <p class="eyebrow n">Interactive · browser-only</p>
+    <h1>The phishing &amp; MFA lab, running in your browser.</h1>
+    <p class="lead">This is the full attack-and-defense chain from the project, rebuilt to run entirely client-side. Work through the stages in order — each one sets up the next. Nothing you enter is transmitted; the &ldquo;attacker&rdquo; here is a simulation in your own browser, except Stage&nbsp;04, which uses your device&rsquo;s real passkey hardware.</p>
+
+    <ul class="steplist">
+      <li><a href="#portal"><span class="num">01</span><span class="txt"><h3>Credential capture</h3><p>A fake ExampleCorp login &ldquo;harvests&rdquo; whatever you type.</p></span><span class="go">→</span></a></li>
+      <li><a href="#totp"><span class="num">02</span><span class="txt"><h3>Two-factor stops basic phishing</h3><p>The stolen password alone hits a wall at the TOTP prompt.</p></span><span class="go">→</span></a></li>
+      <li><a href="#session"><span class="num">03</span><span class="txt"><h3>Session theft bypasses 2FA</h3><p>A stolen session token unlocks protected data with no second factor.</p></span><span class="go">→</span></a></li>
+      <li><a href="#passkey"><span class="num">04</span><span class="txt"><h3>The defense: passkeys (FIDO2)</h3><p>A real WebAuthn credential, bound to this origin. Nothing to phish.</p></span><span class="go">→</span></a></li>
+      <li><a href="#qr"><span class="num">05</span><span class="txt"><h3>QR delivery (&ldquo;quishing&rdquo;)</h3><p>The same capture, delivered by a scannable code.</p></span><span class="go">→</span></a></li>
+    </ul>
+
+    <div class="note">Scope &amp; ethics: this lab targets only a fictional service and runs locally in your browser. It never clones, proxies, or contacts a real website or identity provider. For the full Python version with a real backend, see the <a href="../#demo">project showcase</a>.</div>
+  </section>
+
+  <!-- ============ STAGE 1 — PORTAL ============ -->
+  <section class="view" id="view-portal">
+    <p class="eyebrow">Stage 01 · the &ldquo;evil portal&rdquo;</p>
+    <h1>Credential capture.</h1>
+    <p class="lead">This is what a captive-portal or look-alike login page does: it collects the username and password in plaintext. The project&rsquo;s hardware phase did this with a T-Embed&nbsp;CC1101; here it&rsquo;s a web page. Sign in to see what an attacker would capture.</p>
+
+    <div class="browserframe">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">https://examplecorp.test/login</span></div>
+      <div class="evilbar">▲ this is the attacker&rsquo;s page — it is <em>not</em> the real ExampleCorp</div>
+      <div class="pageinner">
+        <div style="max-width:360px;margin:0 auto">
+          <div class="logo" style="text-align:center;margin-bottom:6px">Example<span>Corp</span></div>
+          <p class="small muted" style="text-align:center">Sign in to continue to your account</p>
+          <form id="portalForm" autocomplete="off">
+            <label>Work email</label>
+            <input type="email" id="pUser" placeholder="you@examplecorp.test" value="victim@examplecorp.test">
+            <label>Password</label>
+            <input type="password" id="pPass" placeholder="••••••••" value="Password123!">
+            <button class="btn" type="submit" style="width:100%">Sign in</button>
+          </form>
+          <p class="small muted" style="text-align:center;margin-top:12px">These are the seeded demo credentials — change them to anything; it all gets captured the same way.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="portalResult" style="display:none">
+      <div class="harvest">
+        <span class="tag">⚑ Credentials harvested — attacker&rsquo;s capture log</span>
+        <div class="kv" id="portalLog"></div>
+      </div>
+      <p class="note">Notice what did <strong>not</strong> happen: nothing was sent over the network. In a real attack this plaintext is written to the attacker&rsquo;s server. The lesson of Stage&nbsp;02 is that this password, by itself, still isn&rsquo;t enough to get in.</p>
+    </div>
+
+    <div class="pager"><a href="#hub">← overview</a><a class="next" href="#totp">Stage 02 · the 2FA wall →</a></div>
+  </section>
+
+  <!-- ============ STAGE 2 — TOTP ============ -->
+  <section class="view" id="view-totp">
+    <p class="eyebrow n">Stage 02 · the wall</p>
+    <h1>Two-factor stops basic phishing.</h1>
+    <p class="lead">Take the captured password to the <em>real</em> login. ExampleCorp also requires a 6-digit code from an authenticator app (TOTP). An attacker who phished only the password doesn&rsquo;t have the code — so they&rsquo;re stuck. This is the honest, correct result, and exactly why attackers escalated.</p>
+
+    <div class="card center">
+      <h3>Real ExampleCorp login</h3>
+      <form id="totpForm" autocomplete="off">
+        <label>Password (captured in Stage 01)</label>
+        <input type="password" id="tPass" value="Password123!">
+        <label>6-digit authenticator code</label>
+        <input type="text" id="tCode" inputmode="numeric" maxlength="6" placeholder="— — —  — — —">
+        <div class="btnrow">
+          <button class="btn attack" type="submit">Attacker: try password only</button>
+          <button class="btn" type="button" id="tVerify">Verify code</button>
+        </div>
+      </form>
+      <div id="totpResult"></div>
+    </div>
+
+    <div class="card">
+      <h3>The victim&rsquo;s authenticator app <span class="tag n">you hold this too, in the lab</span></h3>
+      <p class="small muted">In a real attack the attacker does <strong>not</strong> see this. It&rsquo;s shown here only so you can complete the honest login and feel where the wall is. This is a genuine RFC-6238 TOTP, computed in your browser.</p>
+      <div class="codebox"><span class="code" id="liveCode">— — — — — —</span><span class="ttl" id="liveTtl"></span></div>
+      <div class="bar-countdown"><i id="liveBar" style="width:100%"></i></div>
+    </div>
+
+    <p class="note">Try the <strong>attacker</strong> button first (password only) — blocked. Then copy the live code into the field and <strong>Verify</strong> — you&rsquo;re in. The difference is the second factor. Now the attacker&rsquo;s problem: how to get in <em>without</em> it. That&rsquo;s Stage&nbsp;03.</p>
+    <div class="pager"><a href="#portal">← Stage 01</a><a class="next" href="#session">Stage 03 · session theft →</a></div>
+  </section>
+
+  <!-- ============ STAGE 3 — SESSION ============ -->
+  <section class="view" id="view-session">
+    <p class="eyebrow">Stage 03 · session hijack</p>
+    <h1>Session theft bypasses 2FA.</h1>
+    <p class="lead">After a full login (password + code), the server hands the browser a <strong>session token</strong> — a cookie that means &ldquo;this browser is already authenticated.&rdquo; Modern phishing doesn&rsquo;t fight the second factor; it steals this token afterward. Whoever holds it <em>is</em> the user — no password, no code, re-checked.</p>
+
+    <div class="card">
+      <h3>You just logged in. The server issued this session cookie:</h3>
+      <div class="kv" id="sessCookie">demo_session = …</div>
+      <p class="small muted" style="margin-top:12px">An adversary-in-the-middle proxy, malicious extension, or stolen cookie file lifts this value. Below is a stand-alone &ldquo;attacker&rdquo; client — it never logs in and never sees your password or code. It just presents a token and asks for protected data.</p>
+    </div>
+
+    <div class="card attack">
+      <h3>Attacker client — replay a token</h3>
+      <label>Session token to present</label>
+      <textarea id="replayToken"></textarea>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="replayNone">Request with NO token</button>
+        <button class="btn attack" type="button" id="replayGo">Replay this token</button>
+      </div>
+      <div class="term" id="replayOut" style="display:none"></div>
+    </div>
+
+    <p class="note">No token → <span style="color:var(--attack);font-weight:600">401, locked out</span>. The stolen token → <span style="color:var(--defense);font-weight:600">200, full access</span>, and the second factor was never consulted. TOTP protected the <em>login event</em>, not the <em>session</em> that followed. The fix has to bind authentication to the session itself — Stage&nbsp;04.</p>
+    <div class="pager"><a href="#totp">← Stage 02</a><a class="next" href="#passkey">Stage 04 · the defense →</a></div>
+  </section>
+
+  <!-- ============ STAGE 4 — PASSKEY ============ -->
+  <section class="view" id="view-passkey">
+    <p class="eyebrow d">Stage 04 · the defense</p>
+    <h1>Passkeys (FIDO2) break the chain.</h1>
+    <p class="lead">A passkey is a key pair created on your device. The private key never leaves it, and every signature is <strong>cryptographically bound to the website&rsquo;s origin</strong>. A look-alike page on a different domain simply cannot produce a valid signature — there is nothing to phish and nothing an in-the-middle relay can replay.</p>
+
+    <div class="card defense">
+      <h3>Real WebAuthn demo <span class="tag d">uses your device</span></h3>
+      <p class="small muted">This is not a simulation. It calls your browser&rsquo;s real passkey API and will prompt for Windows&nbsp;Hello, Touch&nbsp;ID, Android screen-lock, or a security key. The credential is bound to <code id="originName">this origin</code>. Nothing is sent to a server — the ceremony runs locally and proves the browser flow.</p>
+      <div class="btnrow">
+        <button class="btn defense" type="button" id="pkRegister">Register a passkey</button>
+        <button class="btn ghost" type="button" id="pkAuth" disabled>Sign in with passkey</button>
+      </div>
+      <div id="pkResult"></div>
+    </div>
+
+    <h2>Why this defeats the whole attack</h2>
+    <ul class="small">
+      <li><strong>Origin binding.</strong> The signature includes this exact origin. The Stage 01 portal lives on a different domain, so any signature it could coax out is invalid there.</li>
+      <li><strong>Nothing reusable is captured.</strong> There is no password or code to harvest — the secret is a private key that never leaves your device.</li>
+      <li><strong>AiTM relays fail.</strong> A real-time proxy can relay a password and a TOTP code, but it cannot relay a valid passkey assertion for the wrong origin.</li>
+    </ul>
+    <p class="note">This is the project&rsquo;s conclusion: phishing-resistant, origin-bound authentication is the control that actually ends the chain the earlier stages walked through.</p>
+    <div class="pager"><a href="#session">← Stage 03</a><a class="next" href="#qr">Stage 05 · QR delivery →</a></div>
+  </section>
+
+  <!-- ============ STAGE 5 — QR ============ -->
+  <section class="view" id="view-qr">
+    <p class="eyebrow">Stage 05 · delivery</p>
+    <h1>QR-code phishing (&ldquo;quishing&rdquo;).</h1>
+    <p class="lead">Same capture attack, different delivery. Instead of a link, the victim scans a QR code — on a poster, an email, a parking meter. The code below points to this lab&rsquo;s own Stage 01 portal. Scan it with a phone to land there.</p>
+
+    <div class="card">
+      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:center">
+        <div class="qrbox" id="qrbox"><span class="small muted">generating…</span></div>
+        <div style="flex:1;min-width:230px">
+          <label>This code links to (this lab&rsquo;s training portal)</label>
+          <div class="kv" id="qrTarget"></div>
+          <p class="small muted" style="margin-top:12px">It encodes only this training page. Don&rsquo;t encode a real or public login, and run any phone scan in a controlled setting.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2>Why attackers use QR codes</h2>
+    <ul class="small">
+      <li><strong>The URL is hidden.</strong> You can&rsquo;t read a QR with your eyes, so &ldquo;check the link before you click&rdquo; doesn&rsquo;t apply.</li>
+      <li><strong>It jumps to a phone</strong> — often personal and unmanaged, with no corporate URL filtering and an address bar that&rsquo;s easy to miss.</li>
+      <li><strong>It dodges email scanners.</strong> A QR baked into an image sails past link-scanning that would flag a raw URL.</li>
+    </ul>
+    <h2>Defenses</h2>
+    <ul class="small">
+      <li>Treat a QR that leads to a <em>login</em> as suspicious — navigate to the site yourself instead.</li>
+      <li>Preview the full URL before opening, and check the real address bar after.</li>
+      <li>Phishing-resistant sign-in (passkeys) still applies on the phone — see <a href="#passkey">Stage 04</a>.</li>
+    </ul>
+    <div class="pager"><a href="#passkey">← Stage 04</a><a class="next" href="#hub">Back to overview →</a></div>
+  </section>
+
+</div></main>
+
+<script src="qrcode.min.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

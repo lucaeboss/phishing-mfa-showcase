@@ -1,0 +1,28 @@
+{
+  "name": "ExampleCorp MFA Phishing Lab",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  "postCreateCommand": "pip install -r lab/requirements.txt",
+
+  "containerEnv": {
+    "LAB_HOST": "0.0.0.0"
+  },
+
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "ExampleCorp lab",
+      "onAutoForward": "openPreview"
+    }
+  },
+
+  "postAttachCommand": {
+    "welcome": "echo 'ExampleCorp training lab ready. Start it with:  cd lab && python app.py  then open the forwarded port 5000. Seeded login: victim@examplecorp.test / Password123! (See README for the passkey-stage note.)'"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  }
+}

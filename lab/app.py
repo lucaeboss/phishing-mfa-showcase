@@ -58,10 +58,12 @@ USERS_FILE = os.path.join(DATA_DIR, "users.json")
 CAPTURE_LOG = os.path.join(DATA_DIR, "captured.log")
 
 # WebAuthn relying-party identity. Browse to the app via EXACTLY this origin,
-# otherwise passkey ceremonies will (correctly) refuse to run.
-RP_ID = "localhost"
+# otherwise passkey ceremonies will (correctly) refuse to run. Overridable by
+# env for hosted dev environments (e.g. Codespaces forwards a *.app.github.dev
+# origin); the default stays the safe local one.
+RP_ID = os.environ.get("LAB_RP_ID", "localhost")
 RP_NAME = "ExampleCorp (TRAINING)"
-ORIGIN = "http://localhost:5000"
+ORIGIN = os.environ.get("LAB_ORIGIN", "http://localhost:5000")
 
 app = Flask(__name__)
 app.secret_key = secrets.token_hex(16)
@@ -114,10 +116,18 @@ def current_user():
 
 
 def make_qr_svg(data):
-    img = qrcode.make(data, image_factory=qrcode.image.svg.SvgImage)
+    # SvgPathImage emits a single <path> with a proper viewBox, so the QR scales
+    # cleanly to whatever size the page CSS asks for. (The plain SvgImage factory
+    # sizes itself in millimetres with no viewBox, so a CSS width/height collapses
+    # it to nothing and the code renders blank.)
+    img = qrcode.make(data, image_factory=qrcode.image.svg.SvgPathImage)
     buf = io.BytesIO()
     img.save(buf)
-    return buf.getvalue().decode()
+    svg = buf.getvalue().decode()
+    # Drop the XML prolog so the SVG embeds cleanly inline inside the HTML body.
+    if svg.startswith("<?xml"):
+        svg = svg.split("?>", 1)[1].lstrip()
+    return svg
 
 
 # --------------------------------------------------------------------------
@@ -436,4 +446,8 @@ def seed():
 if __name__ == "__main__":
     seed()
     # Browse via http://localhost:5000  (NOT 127.0.0.1) so WebAuthn origin matches.
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    # Host/port are overridable by env for container dev environments (Codespaces
+    # sets LAB_HOST=0.0.0.0 so the forwarded port is reachable); default is local.
+    host = os.environ.get("LAB_HOST", "127.0.0.1")
+    port = int(os.environ.get("LAB_PORT", "5000"))
+    app.run(host=host, port=port, debug=False)
